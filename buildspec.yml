@@ -1,0 +1,31 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - IMAGE_TAG=${CODEBUILD_RESOLVED_SOURCE_VERSION:-latest}
+
+  build:
+    commands:
+      - echo Building pulse_api image...
+      - docker build --platform linux/amd64 -t $ECR_API_REPO:$IMAGE_TAG -t $ECR_API_REPO:latest -f backend/Dockerfile .
+      - echo Building pulse_ui image...
+      - docker build --platform linux/amd64 --build-arg NGINX_CONF=nginx.prod.conf -t $ECR_UI_REPO:$IMAGE_TAG -t $ECR_UI_REPO:latest frontend
+
+  post_build:
+    commands:
+      - echo Pushing images to ECR...
+      - docker push $ECR_API_REPO:$IMAGE_TAG
+      - docker push $ECR_API_REPO:latest
+      - docker push $ECR_UI_REPO:$IMAGE_TAG
+      - docker push $ECR_UI_REPO:latest
+      - echo Writing imagedefinitions files...
+      - printf '[{"name":"pulse_api","imageUri":"%s"}]' "$ECR_API_REPO:$IMAGE_TAG" > imagedefinitions-api.json
+      - printf '[{"name":"pulse_ui","imageUri":"%s"}]' "$ECR_UI_REPO:$IMAGE_TAG" > imagedefinitions-ui.json
+
+artifacts:
+  files:
+    - imagedefinitions-api.json
+    - imagedefinitions-ui.json
