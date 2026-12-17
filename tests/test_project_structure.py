@@ -10,11 +10,12 @@ import re
 # Feature: random-number-service, Property 5: All dependencies have pinned versions
 # Validates: Requirements 10.2
 def test_all_dependencies_pinned():
-    with open("requirements.txt") as f:
-        for line in f:
-            line = line.strip()
-            if line and not line.startswith("#"):
-                assert "==" in line, f"Dependency not pinned: {line}"
+    import tomllib
+    with open("pyproject.toml", "rb") as f:
+        project = tomllib.load(f)
+    for spec in project["project"]["dependencies"]:
+        assert "==" in spec, f"Dependency not pinned: {spec}"
+    assert os.path.exists("poetry.lock"), "poetry.lock is missing"
 
 
 # Feature: random-number-service, Property 6: Infrastructure directory contains no application code
