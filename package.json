@@ -1,0 +1,14 @@
+{
+  "name": "random-number-preview",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local preview server for the random number service",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "json5": "2.2.1",
+    "minimist": "1.2.5"
+  }
+}

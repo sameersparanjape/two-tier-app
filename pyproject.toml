@@ -4,17 +4,16 @@ version = "0.1.0"
 description = "Random number service: FastAPI backend"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "fastapi==0.115.0",
+    "fastapi==0.168.4",
     "uvicorn==0.30.6",
     "httpx==0.28.0",
-    "django==5.2.19",
 ]
 
 [tool.poetry]
 package-mode = false
 
 [tool.poetry.group.dev.dependencies]
-pytest = "8.3.3"
+pytest = "9.2.0"
 hypothesis = "6.112.1"
 
 [build-system]
