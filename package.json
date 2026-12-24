@@ -5,7 +5,8 @@
   "description": "Local preview server for the random number service",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test frontend/tests/ tests/js/"
   },
   "dependencies": {
     "json5": "2.2.2",
