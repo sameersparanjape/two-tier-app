@@ -1,8 +1,8 @@
 name: Build and Deploy
 
+# Started by hand only: Actions > Build and Deploy > Run workflow (or `gh workflow run deploy.yml`).
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 env:
   AWS_REGION: us-east-2
