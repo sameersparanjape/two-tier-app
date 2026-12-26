@@ -11,6 +11,6 @@
   "dependencies": {
     "array-unflatten": "0.0.3",
     "json5": "2.2.1",
-    "minimist": "1.2.5"
+    "minimist": "1.2.6"
   }
 }
