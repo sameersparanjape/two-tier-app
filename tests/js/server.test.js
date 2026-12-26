@@ -107,3 +107,13 @@ test('other parameters of the address are ignored', () => {
     Math.random = () => 0;
     assert.deepEqual(JSON5.parse(get('/api/preview?other=1').body), { min: 1, max: 100, number: 1 });
 });
+
+test('settings with dots in their names come back nested', () => {
+    const answer = get('/api/settings?page.size=5&page.sort=name&theme=dark');
+    assert.equal(answer.status, 200);
+    assert.deepEqual(JSON5.parse(answer.body), { page: { size: '5', sort: 'name' }, theme: 'dark' });
+});
+
+test('no settings give an empty answer', () => {
+    assert.deepEqual(JSON5.parse(get('/api/settings').body), {});
+});
