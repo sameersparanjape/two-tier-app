@@ -16,6 +16,9 @@ jobs:
   deploy:
     name: Deploy to staging
     runs-on: ubuntu-latest
+    # Naming the environment makes GitHub keep a deployment record of this run, which
+    # Tech Remediation reads by itself (no key or address needed).
+    environment: staging
     steps:
       - name: Deploy (mock)
         run: echo "Mock deployment of ${GITHUB_SHA::7} to staging. Nothing is installed."
