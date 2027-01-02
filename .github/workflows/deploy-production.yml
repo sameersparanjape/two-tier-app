@@ -1,0 +1,35 @@
+name: Deploy to Production (mock)
+
+# A mock deployment pipeline for the production environment. It deploys nothing: it names the
+# commit, and reports it to Tech Remediation when the repository has the variable APX_URL and
+# the secret APX_DEPLOYMENT_KEY. It never fails: a report that cannot be sent is only printed.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+
+jobs:
+  deploy:
+    name: Deploy to production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy (mock)
+        run: echo "Mock deployment of ${GITHUB_SHA::7} to production. Nothing is installed."
+
+      - name: Report the deployment to Tech Remediation
+        env:
+          APX_URL: ${{ vars.APX_URL }}
+          APX_DEPLOYMENT_KEY: ${{ secrets.APX_DEPLOYMENT_KEY }}
+        run: |
+          if [ -z "$APX_URL" ] || [ -z "$APX_DEPLOYMENT_KEY" ]; then
+            echo "Not reported: APX_URL or APX_DEPLOYMENT_KEY is not set for this repository."
+            exit 0
+          fi
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -X POST "$APX_URL/api/v1/deployments" \
+            -H "Authorization: Bearer $APX_DEPLOYMENT_KEY" -H "Content-Type: application/json" \
+            -d "{\"repository\": \"$GITHUB_REPOSITORY\", \"environment\": \"production\", \"commit\": \"$GITHUB_SHA\", \"run_id\": \"$GITHUB_RUN_ID\"}" || true)
+          echo "Tech Remediation answered: ${code:-no answer}"
